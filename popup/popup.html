@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quick Switch</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup">
+    <!-- Header with profile selector and search -->
+    <div class="header">
+      <div class="profile-selector-container">
+        <div class="profile-selector-wrapper">
+          <select id="profile-selector" class="profile-selector" title="Select profile">
+            <option value="none">Current State</option>
+          </select>
+          <button id="create-profile-btn" class="icon-btn icon-btn-small" title="Create new profile" aria-label="Create profile">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path>
+            </svg>
+          </button>
+          <button id="manage-profiles-btn" class="icon-btn icon-btn-small" title="Manage profiles" aria-label="Manage profiles">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zM3 9h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="search-container">
+        <input id="search" type="text" placeholder="Search extensions..." class="search-input" autofocus>
+        <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Open settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19.14,12.94c0.04,-0.31 0.06,-0.63 0.06,-0.94c0,-0.31 -0.02,-0.63 -0.06,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.2 -0.37,-0.28 -0.58,-0.2l-2.39,0.96c-0.5,-0.38 -1.04,-0.7 -1.63,-0.94l-0.36,-2.54c-0.04,-0.22 -0.23,-0.39 -0.46,-0.39h-3.84c-0.23,0 -0.42,0.17 -0.46,0.39l-0.36,2.54c-0.59,0.24 -1.13,0.56 -1.63,0.94l-2.39,-0.96c-0.21,-0.08 -0.46,0 -0.58,0.2l-1.92,3.32c-0.11,0.2 -0.06,0.47 0.12,0.61l2.03,1.58c-0.04,0.31 -0.06,0.63 -0.06,0.94c0,0.31 0.02,0.63 0.06,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.2 0.37,0.28 0.58,0.2l2.39,-0.96c0.5,0.38 1.04,0.7 1.63,0.94l0.36,2.54c0.04,0.22 0.23,0.39 0.46,0.39h3.84c0.23,0 0.42,-0.17 0.46,-0.39l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.63,-0.94l2.39,0.96c0.21,0.08 0.46,0 0.58,-0.2l1.92,-3.32c0.11,-0.2 0.06,-0.47 -0.12,-0.61l-2.03,-1.58ZM12,15.5c-1.93,0 -3.5,-1.57 -3.5,-3.5c0,-1.93 1.57,-3.5 3.5,-3.5c1.93,0 3.5,1.57 3.5,3.5c0,1.93 -1.57,3.5 -3.5,3.5Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Extensions list -->
+    <div id="extensions-list" class="extensions-list">
+      <div class="loading">Loading extensions...</div>
+    </div>
+
+    <!-- Footer with bulk actions -->
+    <div class="footer">
+      <button id="enable-all" class="btn btn-primary">Enable All</button>
+      <button id="disable-all" class="btn btn-secondary">Disable All</button>
+    </div>
+  </div>
+
+  <!-- Modal: Create Profile -->
+  <div id="create-profile-modal" class="modal" hidden>
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create Profile</h2>
+        <button class="modal-close" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="profile-name-input">Profile Name</label>
+          <input type="text" id="profile-name-input" class="form-input" placeholder="Enter profile name..." maxlength="50">
+          <div class="form-hint">This profile will save the current state of enabled extensions</div>
+        </div>
+        <div class="profile-preview">
+          <div class="profile-preview-header">
+            <span>Extensions to be enabled:</span>
+            <span id="profile-preview-count" class="profile-preview-count">0</span>
+          </div>
+          <div id="profile-preview-list" class="profile-preview-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="create-profile-cancel" class="btn btn-secondary">Cancel</button>
+        <button id="create-profile-save" class="btn btn-primary">Create Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Profiles -->
+  <div id="manage-profiles-modal" class="modal" hidden>
+    <div class="modal-overlay"></div>
+    <div class="modal-content modal-content-large">
+      <div class="modal-header">
+        <h2>Manage Profiles</h2>
+        <button class="modal-close" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="profiles-list" class="profiles-list">
+          <div class="empty-profiles" hidden>
+            <svg class="empty-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"></path>
+            </svg>
+            <div>No profiles created yet</div>
+            <button id="create-from-current-btn" class="btn btn-primary" style="margin-top: 16px;">Create from Current State</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Profile Name -->
+  <div id="edit-profile-modal" class="modal" hidden>
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Rename Profile</h2>
+        <button class="modal-close" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="edit-profile-name-input">Profile Name</label>
+          <input type="text" id="edit-profile-name-input" class="form-input" placeholder="Enter profile name..." maxlength="50">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="edit-profile-cancel" class="btn btn-secondary">Cancel</button>
+        <button id="edit-profile-save" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../utils/constants.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
